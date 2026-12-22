@@ -1,8 +1,428 @@
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 .mobile-bottom-nav {
   display: none;
 }
 
 @media (max-width: 768px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  /* Prevent invisible off-canvas drawers from intercepting taps */
+  .panel-tree {
+    pointer-events: none;
+  }
+  .workspace[data-tree-open="true"] .panel-tree {
+    pointer-events: auto;
+  }
+
+  /* ---- Minimal, airy mobile topbar ---- */
+  .topbar {
+    position: relative;
+    z-index: 50;
+    width: 100%;
+    max-width: 100vw;
+    height: auto !important;
+    min-height: 46px;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)) !important;
+  }
+
+  .topbar-zone {
+    min-width: 0 !important;
+    position: static !important;
+  }
+
+  .topbar-zone--brand {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    order: 1 !important;
+    overflow: hidden;
+  }
+
+  .topbar-zone--meta {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    order: 2 !important;
+  }
+
+  .topbar-zone--center {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    order: 3 !important;
+    display: flex !important;
+    margin: 0 !important;
+  }
+
+  /* Hide desktop / redundant controls on phone so topbar stays ultra clean */
+  .topbar .view-switch,
+  .topbar .ide-layout-btn,
+  .topbar .theme-picker-wrap,
+  .topbar .theme-select,
+  .topbar label[for="theme-select"],
+  .topbar .brand,
+  .topbar .brand-name,
+  .topbar .command-center-btn,
+  .topbar .command-center-btn kbd,
+  .topbar .command-center-label,
+  .topbar .settings-model-label,
+  .topbar .settings-caret,
+  .topbar #btn-toggle-chat-history,
+  .topbar .chat-only-btn {
+    display: none !important;
+  }
+
+  /* Only show Explorer toggle on IDE view */
+  body:not([data-view="ide"]) .topbar #btn-toggle-tree {
+    display: none !important;
+  }
+
+  /* Keep mode bar subtle and hidden on MCP view */
+  body[data-view="mcp"] .topbar-zone--center {
+    display: none !important;
+  }
+
+  .topbar .project-pill {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 34px !important;
+    padding: 0 10px !important;
+    border-radius: 9px !important;
+    overflow: hidden !important;
+  }
+
+  .topbar .project-value {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 12.5px !important;
+  }
+
+  .topbar .btn-icon,
+  .topbar .btn-settings {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Strictly keep duplicate / desktop topbar buttons hidden */
+  .topbar #btn-toggle-sidebar,
+  .topbar #btn-toggle-chat-history,
+  .topbar #btn-toggle-term,
+  .topbar #btn-toggle-chat-panel,
+  .topbar #btn-quick-open,
+  body:not([data-view="ide"]) .topbar #btn-toggle-tree {
+    display: none !important;
+  }
+  body[data-view="ide"] .topbar #btn-toggle-tree,
+  .topbar #btn-settings {
+    display: inline-flex !important;
+  }
+
+  .topbar .modes {
+    width: 100% !important;
+    display: flex !important;
+    height: 30px !important;
+    padding: 2px !important;
+    border-radius: 8px !important;
+    background: var(--bg-2, rgba(255, 255, 255, 0.05)) !important;
+  }
+
+  .topbar .mode-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 26px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+    border-radius: 6px !important;
+    justify-content: center !important;
+  }
+
+  .topbar .mode-dot {
+    display: none !important;
+  }
+
+  /* ---- Full-width, clean IDE & Chat panes (no side activity rail crowding Chat) ---- */
+  .workspace.ide-workbench,
+  body[data-chat-max="true"] .workspace.ide-workbench {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Bottom nav replaces the left activity rail on phone */
+  .workspace .activity-bar {
+    display: none !important;
+  }
+
+  /* Clear separation: IDE = Editor, Chat = Full-width AI Assistant */
+  body[data-view="ide"] .workbench-center {
+    display: flex !important;
+    min-width: 0 !important;
+  }
+  body[data-view="ide"] .panel-chat {
+    display: none !important;
+  }
+
+  body[data-view="chat"] .workbench-center {
+    display: none !important;
+  }
+  body[data-view="chat"] .panel-chat {
+    display: flex !important;
+    width: 100% !important;
+  }
+
+  .panel-chat,
+  .workbench-center,
+  .chat,
+  .composer,
+  .composer-box {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ---- Clean Chat Header & Messages ---- */
+  .panel-chat .panel-header {
+    height: 40px !important;
+    padding: 0 12px !important;
+    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)) !important;
+  }
+
+  /* Hide extra header buttons on phone (keep Clear only) */
+  .panel-chat #btn-maximize-chat,
+  .panel-chat #btn-attach-active-file,
+  .panel-chat #export-wrap,
+  .panel-chat #btn-compact-context {
+    display: none !important;
+  }
+
+  .panel-chat .chat {
+    padding: 12px 12px 8px !important;
+    gap: 10px !important;
+  }
+
+  .panel-chat .msg {
+    max-width: 100% !important;
+  }
+
+  .panel-chat .msg--user .msg-body {
+    padding: 10px 13px !important;
+    border-radius: 14px 14px 4px 14px !important;
+  }
+
+  /* Minimal thread bar in chat: dropdown + New (+) only */
+  .panel-chat .thread-bar {
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+  .panel-chat #btn-thread-rename,
+  .panel-chat #btn-thread-delete {
+    display: none !important;
+  }
+
+  /* ---- Sleek, uncluttered Composer ---- */
+  .panel-chat .composer {
+    padding: 8px 10px 10px !important;
+    border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)) !important;
+    background: var(--bg-0, #111318) !important;
+  }
+
+  .panel-chat .composer-box {
+    width: 100% !important;
+    border-radius: 14px !important;
+    overflow: hidden;
+  }
+
+  .composer-input,
+  .composer textarea {
+    font-size: 16px !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    max-height: 140px !important;
+    padding: 12px 14px 6px !important;
+    box-sizing: border-box !important;
+  }
+
+  .composer-bar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 6px 10px 9px !important;
+  }
+
+  .composer-meta-left {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  /* Move Loop/Think/Web out of the phone composer (all live in Settings) */
+  .composer-meta-left #btn-loop-pill,
+  .composer-meta-left #btn-thinking-pill,
+  .composer-meta-left #btn-web-pill,
+  .composer-hint {
+    display: none !important;
+  }
+
+  .composer-buttons {
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+  }
+
+  .composer-buttons #btn-send {
+    height: 36px !important;
+    padding: 0 15px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+  }
+
+  .composer-meta-left #btn-attach-files {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 12.5px !important;
+    border-radius: 10px !important;
+  }
+
+  /* ---- Clean IDE Editor & Tabs on phone ---- */
+  .workspace .resizer,
+  #resizer-tree,
+  #resizer-chat {
+    display: none !important;
+  }
+
+  .editor-tabs-bar {
+    height: 38px !important;
+    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)) !important;
+  }
+
+  .editor-surface {
+    grid-template-columns: 36px minmax(0, 1fr) !important;
+  }
+
+  .editor-highlight,
+  .editor-textarea {
+    font-size: 13.5px !important;
+    padding: 10px 12px 28px 8px !important;
+  }
+
+  .editor-welcome {
+    padding: 20px 14px !important;
+    align-items: center !important;
+  }
+
+  .welcome-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 18px 16px !important;
+    border-radius: 14px !important;
+  }
+
+  .welcome-head {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .welcome-logo {
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 12px !important;
+  }
+
+  .welcome-head h1 {
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+  }
+
+  .welcome-head p {
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+    margin: 4px 0 0 !important;
+  }
+
+  .welcome-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    margin-top: 16px !important;
+  }
+
+  .welcome-action-btn {
+    min-height: 44px !important;
+    padding: 0 14px !important;
+    border-radius: 10px !important;
+    justify-content: flex-start !important;
+  }
+
+  .welcome-action-btn kbd {
+    display: none !important;
+  }
+
+  /* ---- MCP Hub sits below compact topbar and above bottom nav ---- */
+  body[data-view="mcp"] .mcp-hub {
+    top: calc(48px + env(safe-area-inset-top, 0px)) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    padding: 14px 12px calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    z-index: 30 !important;
+  }
+
+  /* ---- Mobile Bottom Nav replaces desktop statusbar ---- */
+  .statusbar {
+    display: none !important;
+  }
+
   .mobile-bottom-nav {
     display: flex;
     position: fixed;
@@ -10,14 +430,15 @@
     right: 0;
     bottom: 0;
     z-index: 90;
-    min-height: 54px;
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    min-height: 56px;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
     background: var(--bg-1, #181a20);
-    border-top: 1px solid var(--border-hi, rgba(255, 255, 255, 0.14));
+    border-top: 1px solid var(--border-hi, rgba(255, 255, 255, 0.12));
     align-items: stretch;
     justify-content: space-around;
-    gap: 2px;
-    backdrop-filter: blur(10px);
+    gap: 4px;
+    backdrop-filter: blur(12px);
+    box-sizing: border-box;
   }
 
   .mobile-nav-btn {
@@ -43,27 +464,16 @@
   .mobile-nav-btn[aria-current="true"],
   .mobile-nav-btn.is-active {
     color: var(--accent-hi, #60a5fa);
-    background: var(--accent-dim, rgba(59, 130, 246, 0.15));
+    background: var(--accent-dim, rgba(59, 130, 246, 0.16));
   }
 
   .mobile-nav-btn[hidden] {
     display: none;
   }
 
-  body .workspace,
-  body .panel-chat,
-  body .mcp-hub {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-
   .mcp-hub .mcp-refresh,
   .mcp-hub .mcp-ai-tab,
   .mcp-hub .mcp-access-trigger {
     min-height: 40px;
-  }
-
-  .composer-input,
-  .composer textarea {
-    font-size: 16px;
   }
 }

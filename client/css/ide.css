@@ -715,11 +715,13 @@ body[data-term-max="true"] #resizer-bottom {
   gap: 12px;
 }
 .welcome-logo {
-  width: 40px;
-  height: 40px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
   display: grid;
   place-items: center;
-  border-radius: var(--r-md);
+  border-radius: 12px;
   background: var(--accent-dim);
   color: var(--accent-hi);
   border: 1px solid var(--accent);

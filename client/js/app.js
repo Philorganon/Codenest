@@ -1,4 +1,4 @@
-﻿import { createModeSwitch } from "./modes.js";
+import { createModeSwitch } from "./modes.js";
 import { createFileTree } from "./tree.js";
 import { createTerminal } from "./terminal.js";
 import { createChatPanel } from "./chat.js";
@@ -4172,8 +4172,13 @@ function setAppView(view) {
       btn.classList.toggle("is-active", isCur);
     }
   }
-  if (mode === "chat" && window.innerWidth <= 768) {
-    document.body.dataset.chatSidebarOpen = "false";
+  if (window.innerWidth <= 768) {
+    if (mode === "chat") {
+      document.body.dataset.chatOpen = "true";
+      document.body.dataset.chatSidebarOpen = "false";
+    } else if (mode === "ide") {
+      document.body.dataset.chatOpen = "false";
+    }
   }
   try {
     localStorage.setItem("appViewMode", mode);
