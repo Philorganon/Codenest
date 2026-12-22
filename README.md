@@ -143,7 +143,7 @@ Useful Termux tips:
 
 | Section | Description |
 | --- | --- |
-| `providers` | Array of providers (`id`, `name`, `type`: `openai-compatible` / `anthropic` / `axai`, `baseUrl`, `apiKey`, `models`, optional `textProtocol`). |
+| `providers` | Array of providers (`id`, `name`, `type`: `openai-compatible` / `anthropic` / `baseUrl`, `apiKey`, `models`, optional `textProtocol`). |
 | `default` | Default `provider`, `model`, and `mode` (`plan`, `write`, `full`). |
 | `shell` | Allowed shells, default shell (auto-adapted to OS), `timeoutMs`, and `maxOutputBytes`. |
 | `agent` | `maxIterations`, `confirmCommands`, `enableMemory`, `enableWebSearch`, `autoContinue`, `maxContextChars`, `replyLanguage`. |
