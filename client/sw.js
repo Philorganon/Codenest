@@ -1,4 +1,4 @@
-const CACHE_NAME = "codenest-v7";
+const CACHE_NAME = "codenest-v8";
 const BYPASS_PREFIXES = ["/api/", "/mcp", "/oauth", "/ws", "/.well-known/"];
 
 self.addEventListener("install", (event) => {

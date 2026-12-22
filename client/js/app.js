@@ -3316,7 +3316,8 @@ function restoreIdeLayoutPrefs() {
     if (!Number.isNaN(bottomN)) {
       document.documentElement.style.setProperty("--bottom-h", `${Math.max(120, Math.min(500, bottomN))}px`);
     }
-    setSidebarOpen(p.sidebarOpen !== false, { save: false });
+    const isMobile = window.innerWidth <= 768;
+    setSidebarOpen(isMobile ? false : p.sidebarOpen !== false, { save: false });
     setChatOpen(p.chatOpen !== false, { save: false });
     if (p.termOpen) termApi.open();
   } catch {}
@@ -3327,7 +3328,9 @@ function setSidebarOpen(open, { save = true } = {}) {
   document.body.dataset.sidebarOpen = String(isOpen);
   if (els.workspace) els.workspace.dataset.treeOpen = String(isOpen);
   if (els.drawerBackdrop) {
-    els.drawerBackdrop.hidden = !(isOpen && window.innerWidth <= 768);
+    const showBackdrop =
+      isOpen && window.innerWidth <= 768 && document.body.dataset.view === "ide";
+    els.drawerBackdrop.hidden = !showBackdrop;
   }
   if (els.btnToggleTree) {
     els.btnToggleTree.setAttribute("aria-expanded", String(isOpen));
@@ -4173,6 +4176,7 @@ function setAppView(view) {
     }
   }
   if (window.innerWidth <= 768) {
+    setSidebarOpen(false, { save: false });
     if (mode === "chat") {
       document.body.dataset.chatOpen = "true";
       document.body.dataset.chatSidebarOpen = "false";

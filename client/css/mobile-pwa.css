@@ -22,12 +22,30 @@
     overflow-x: hidden;
   }
 
+  /* Never let hidden overlays block touches */
+  .drawer-backdrop[hidden],
+  .mcp-hub[hidden],
+  .modal[hidden],
+  .settings-popover[hidden] {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
   /* Prevent invisible off-canvas drawers from intercepting taps */
   .panel-tree {
-    pointer-events: none;
+    pointer-events: none !important;
+    visibility: hidden;
   }
   .workspace[data-tree-open="true"] .panel-tree {
-    pointer-events: auto;
+    pointer-events: auto !important;
+    visibility: visible;
+  }
+
+  .settings-popover {
+    z-index: 105 !important;
+  }
+  .modal {
+    z-index: 120 !important;
   }
 
   /* ---- Minimal, airy mobile topbar ---- */
@@ -45,7 +63,7 @@
     gap: 6px !important;
     padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px 10px !important;
     box-sizing: border-box !important;
-    overflow: hidden;
+    overflow: visible !important;
     border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)) !important;
   }
 
