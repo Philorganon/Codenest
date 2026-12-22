@@ -1,0 +1,177 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-0: #1f1f1f;
+  --bg-1: #181818;
+  --bg-2: #252526;
+  --bg-3: #2a2d2e;
+  --bg-4: #37373d;
+  --border: #2b2b2b;
+  --border-hi: #454545;
+  --text-1: #e5e5e5;
+  --text-2: #cccccc;
+  --text-3: #a0a0a0;
+  --text-4: #858585;
+  --accent: #0078d4;
+  --accent-hi: #4daafc;
+  --accent-hover: #026ec1;
+  --accent-lo: #005a9e;
+  --accent-fg: #ffffff;
+  --accent-dim: rgba(0,120,212,.22);
+  --accent-soft: rgba(0,120,212,.12);
+  --code-bg: #1e1e1e;
+  --code-head: #252526;
+  --code-border: #333333;
+  --code-text: #d4d4d4;
+  --tok-kw: #569cd6;
+  --tok-str: #ce9178;
+  --tok-num: #b5cea8;
+  --tok-com: #6a9955;
+  --tok-tag: #4ec9b0;
+  --tok-prop: #9cdcfe;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-0: #ffffff;
+  --bg-1: #f8f8f8;
+  --bg-2: #f3f3f3;
+  --bg-3: #e8e8e8;
+  --bg-4: #d9d9d9;
+  --border: #e5e5e5;
+  --border-hi: #c8c8c8;
+  --text-1: #171717;
+  --text-2: #3f3f46;
+  --text-3: #52525b;
+  --text-4: #71717a;
+  --accent: #005fb8;
+  --accent-hi: #0053a1;
+  --accent-hover: #0053a1;
+  --accent-lo: #004586;
+  --accent-fg: #ffffff;
+  --accent-dim: rgba(0,95,184,.14);
+  --accent-soft: rgba(0,95,184,.08);
+  --code-bg: #ffffff;
+  --code-head: #f3f3f3;
+  --code-border: #e5e5e5;
+  --code-text: #1f1f1f;
+  --tok-kw: #0000ff;
+  --tok-str: #a31515;
+  --tok-num: #098658;
+  --tok-com: #008000;
+  --tok-tag: #267f99;
+  --tok-prop: #001080;
+}
+:root[data-theme="graphite"] {
+  color-scheme: dark;
+  --bg-0: #202326;
+  --bg-1: #191c1f;
+  --bg-2: #272c31;
+  --bg-3: #30373d;
+  --bg-4: #3b444c;
+  --border: #30373d;
+  --border-hi: #4b5862;
+  --text-1: #e6edf3;
+  --text-2: #c2cbd3;
+  --text-3: #9aa7b2;
+  --text-4: #77838d;
+  --accent: #3b9eff;
+  --accent-hi: #70b8ff;
+  --accent-hover: #2589eb;
+  --accent-lo: #176bbd;
+  --accent-fg: #ffffff;
+  --accent-dim: rgba(59,158,255,.2);
+  --accent-soft: rgba(59,158,255,.1);
+  --code-bg: #1b1e21;
+  --code-head: #272c31;
+  --code-border: #30373d;
+  --code-text: #dce3e9;
+  --tok-kw: #82aaff;
+  --tok-str: #c3e88d;
+  --tok-num: #f78c6c;
+  --tok-com: #7f8c98;
+  --tok-tag: #89ddff;
+  --tok-prop: #80cbc4;
+}
+:root[data-theme="ocean"] {
+  color-scheme: dark;
+  --bg-0: #14212b;
+  --bg-1: #101a23;
+  --bg-2: #1b2b38;
+  --bg-3: #233847;
+  --bg-4: #2d4657;
+  --border: #29404e;
+  --border-hi: #3b596a;
+  --text-1: #e4f1f7;
+  --text-2: #c0d5df;
+  --text-3: #91adbb;
+  --text-4: #6f8c9b;
+  --accent: #00a6c7;
+  --accent-hi: #45c9e2;
+  --accent-hover: #008eac;
+  --accent-lo: #006e86;
+  --accent-fg: #ffffff;
+  --accent-dim: rgba(0,166,199,.2);
+  --accent-soft: rgba(0,166,199,.1);
+  --code-bg: #12202a;
+  --code-head: #1b2b38;
+  --code-border: #29404e;
+  --code-text: #d7e7ee;
+  --tok-kw: #7ab8ff;
+  --tok-str: #e6b673;
+  --tok-num: #b8d98d;
+  --tok-com: #7896a5;
+  --tok-tag: #5ed6c5;
+  --tok-prop: #8fd3f4;
+}
+.tok-fn { color: #dcdcaa; }
+.tok-type { color: #4ec9b0; }
+.tok-const { color: #4fc1ff; }
+.tok-attr { color: #9cdcfe; }
+.tok-selector { color: #d7ba7d; }
+.tok-prop { color: var(--tok-prop); }
+.tok-kw { color: var(--tok-kw); }
+.tok-str { color: var(--tok-str); }
+.tok-num { color: var(--tok-num); }
+.tok-com { color: var(--tok-com); }
+.tok-tag { color: var(--tok-tag); }
+:root[data-theme="light"] .tok-fn { color: #795e26; }
+:root[data-theme="light"] .tok-type { color: #267f99; }
+:root[data-theme="light"] .tok-const { color: #0070c1; }
+:root[data-theme="light"] .tok-attr { color: #e50000; }
+:root[data-theme="light"] .tok-selector { color: #800000; }
+.theme-select {
+  width: 112px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-2);
+  color: var(--text-2);
+  font: 500 var(--fs-sm) var(--font-sans);
+}
+.theme-select:focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 2px;
+}
+.tree-file-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  min-width: 26px;
+  height: 20px;
+  padding: 0 2px;
+  font: 700 8px/1 var(--font-sans);
+  letter-spacing: -.04em;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.editor-tab .file-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  font: 700 9px/1 var(--font-sans);
+}
+@media (max-width: 768px) {
+  .theme-select { width: 94px; }
+}

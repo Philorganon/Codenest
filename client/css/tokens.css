@@ -1,0 +1,195 @@
+:root {
+  color-scheme: dark;
+
+  /* ---------- Surfaces (VS Code Dark Modern) ---------- */
+  --bg-0: #1f1f1f;   /* editor & primary canvas */
+  --bg-1: #181818;   /* activity bar, sidebar, titlebar, panel */
+  --bg-2: #252526;   /* inputs, tabs, cards, dropdowns */
+  --bg-3: #2a2d2e;   /* hover / list highlight */
+  --bg-4: #37373d;   /* active / selected */
+
+  /* ---------- Borders ---------- */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border:        #2b2b2b;
+  --border-hi:     #454545;
+
+  /* ---------- Text ---------- */
+  --text-1: #e5e5ea;   /* primary bright editor text */
+  --text-2: #b8b8c2;   /* secondary controls & sidebar */
+  --text-3: #9494a0;   /* tertiary labels & metadata (WCAG AA >= 4.5:1) */
+  --text-4: #767682;   /* placeholders & muted */
+
+  /* ---------- Accent (VS Code Blue) ---------- */
+  --accent:      #0078d4;
+  --accent-hi:   #4daafc;   /* accent as text/icon on dark surfaces (>= 4.5:1) */
+  --accent-hover: #026ec1;  /* primary button hover fill (white text stays AA) */
+  --accent-lo:   #005a9e;
+  --accent-fg:   #ffffff;
+  --accent-dim:  rgba(0, 120, 212, 0.22);
+  --accent-soft: rgba(0, 120, 212, 0.12);
+
+  /* ---------- Semantic ---------- */
+  --success:     #4ec9b0;
+  --success-dim: rgba(78, 201, 176, 0.16);
+  --danger:      #f14c4c;
+  --danger-dim:  rgba(241, 76, 76, 0.16);
+  --warn:        #cca700;
+  --warn-dim:    rgba(204, 167, 0, 0.16);
+  --info:        #3794ff;
+  --info-dim:    rgba(55, 148, 255, 0.16);
+
+  /* Semantic borders (replace legacy hard-coded rgba) */
+  --accent-line:  rgba(0, 120, 212, 0.50);
+  --success-line: rgba(78, 201, 176, 0.35);
+  --danger-line:  rgba(241, 76, 76, 0.40);
+  --warn-line:    rgba(204, 167, 0, 0.40);
+
+  --scrim: rgba(0, 0, 0, 0.60);
+
+  /* ---------- Typography ---------- */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Segoe UI Emoji", "Segoe UI Symbol", "Apple Color Emoji", "Noto Color Emoji", "Noto Sans Symbols 2", sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Code", ui-monospace, "SF Mono", Menlo, Consolas, "Segoe UI Emoji", "Segoe UI Symbol", "Apple Color Emoji", "Noto Color Emoji", "Noto Sans Symbols 2", monospace;
+
+  --fs-xs:   12px;
+  --fs-sm:   12px;
+  --fs-base: 13px;
+  --fs-md:   14px;
+  --fs-lg:   16px;
+  --fs-xl:   20px;
+
+  --lh-tight: 1.35;
+  --lh-base:  1.6;
+  --lh-loose: 1.7;
+
+  /* ---------- Spacing (4/8/12/16/24/32) ---------- */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-10: 32px;
+
+  /* ---------- Radius (4/6/8/12) ---------- */
+  --r-xs:   4px;
+  --r-sm:   6px;
+  --r-md:   8px;
+  --r-lg:   12px;
+  --r-pill: 999px;
+
+  /* ---------- Motion ---------- */
+  --t-fast: 110ms cubic-bezier(0.2, 0, 0, 1);
+  --t-med:  180ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------- IDE Workbench Layout ---------- */
+  --topbar-h:       44px;
+  --activity-w:     48px;
+  --statusbar-h:    24px;
+  --panel-header-h: 36px;
+  --tree-w:         248px;
+  --chat-w:         390px;
+  --bottom-h:       220px;
+  --resizer-w:      2px;
+  --term-w:         420px;
+  --content-max:    860px;
+
+  /* ---------- Elevation (single restrained level) ---------- */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.45);
+
+  /* ---------- Terminal (VS Code Integrated Terminal) ---------- */
+  --term-bg:      #181818;
+  --term-bg-2:    #181818;
+  --term-border:  #2b2b2b;
+  --term-text:    #cccccc;
+  --term-text-2:  #b5b5b5;
+  --term-muted:   #767676;
+  --term-accent:  #3794ff;
+
+  /* ---------- Code Blocks & Editor (VS Code Dark+) ---------- */
+  --code-bg:     #1f1f1f;
+  --code-head:   #252526;
+  --code-border: #2b2b2b;
+  --code-text:   #d4d4d4;
+
+  --tok-kw:   #569cd6;
+  --tok-str:  #ce9178;
+  --tok-num:  #b5cea8;
+  --tok-com:  #6a9955;
+  --tok-tag:  #4ec9b0;
+  --tok-prop: #9cdcfe;
+}
+
+/* ============================================================
+   Light Theme (VS Code Light Modern)
+   ============================================================ */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-0: #ffffff;
+  --bg-1: #f8f8f8;
+  --bg-2: #f3f3f3;
+  --bg-3: #e8e8e8;
+  --bg-4: #d9d9d9;
+
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border:        #e5e5e5;
+  --border-hi:     #c8c8c8;
+
+  --text-1: #171717;
+  --text-2: #3f3f46;
+  --text-3: #52525b;
+  --text-4: #71717a;
+
+  --accent:      #005fb8;
+  --accent-hi:   #0053a1;
+  --accent-hover: #0053a1;
+  --accent-lo:   #004586;
+  --accent-fg:   #ffffff;
+  --accent-dim:  rgba(0, 95, 184, 0.14);
+  --accent-soft: rgba(0, 95, 184, 0.08);
+
+  --success:     #16825d;
+  --success-dim: rgba(22, 130, 93, 0.12);
+  --danger:      #c72e2e;
+  --danger-dim:  rgba(199, 46, 46, 0.11);
+  --warn:        #9a6700;
+  --warn-dim:    rgba(154, 103, 0, 0.12);
+  --info:        #005fb8;
+  --info-dim:    rgba(0, 95, 184, 0.12);
+
+  --accent-line:  rgba(0, 95, 184, 0.40);
+  --success-line: rgba(22, 130, 93, 0.30);
+  --danger-line:  rgba(199, 46, 46, 0.35);
+  --warn-line:    rgba(154, 103, 0, 0.35);
+
+  --scrim: rgba(20, 20, 28, 0.32);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.14);
+  --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.20);
+
+  --term-bg:      #ffffff;
+  --term-bg-2:    #f8f8f8;
+  --term-border:  #e5e5e5;
+  --term-text:    #1f1f1f;
+  --term-text-2:  #3f3f46;
+  --term-muted:   #6b6b75;
+  --term-accent:  #005fb8;
+
+  --code-bg:     #f8f8f8;
+  --code-head:   #efefef;
+  --code-border: #e5e5e5;
+  --code-text:   #1f1f1f;
+
+  --tok-kw:   #0000ff;
+  --tok-str:  #a31515;
+  --tok-num:  #098658;
+  --tok-com:  #008000;
+  --tok-tag:  #267f99;
+  --tok-prop: #001080;
+}

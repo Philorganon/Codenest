@@ -1,0 +1,54 @@
+{
+  "providers": [
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "type": "anthropic",
+      "baseUrl": "https://api.anthropic.com/v1",
+      "apiKey": "ISI_API_KEY_DI_SINI",
+      "models": [
+        "claude-sonnet-4-5",
+        "claude-haiku-4-5"
+      ]
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "type": "openai-compatible",
+      "baseUrl": "https://api.openai.com/v1",
+      "apiKey": "ISI_API_KEY_DI_SINI",
+      "models": [
+        "gpt-4o",
+        "gpt-4o-mini",
+        "gpt-4.1"
+      ]
+    }
+  ],
+  "default": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-4-5"
+  },
+  "shell": {
+    "allowed": [
+      "powershell",
+      "cmd"
+    ],
+    "default": "powershell",
+    "timeoutMs": 60000,
+    "maxOutputBytes": 1048576
+  },
+  "agent": {
+    "maxIterations": 40,
+    "confirmCommands": true,
+    "enableWebSearch": true,
+    "autoContinue": true,
+    "maxContextChars": 96000,
+    "replyLanguage": "auto"
+  },
+  "web": {
+    "provider": "duckduckgo"
+  },
+  "server": {
+    "port": 8787
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "CodeNest",
+  "short_name": "CodeNest",
+  "description": "Self-hosted Web IDE, AI Coding Agent, and Multi-Client MCP Hub.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111318",
+  "theme_color": "#1f1f1f",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

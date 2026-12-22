@@ -1,0 +1,1421 @@
+﻿<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#1f1f1f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/icons/icon.svg">
+  <title>CodeNest &mdash; AI Coding Web</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/ide.css">
+  <link rel="stylesheet" href="/css/theme-presets.css">
+  <link rel="stylesheet" href="/css/mcp-hub.css">
+  <link rel="stylesheet" href="/css/mobile-pwa.css">
+</head>
+<body data-view="ide" data-sidebar-open="true" data-chat-open="true" data-chat-max="false" data-term-open="false" data-term-max="false" data-chat-sidebar-open="true">
+
+  <header class="topbar">
+    <div class="topbar-zone topbar-zone--brand">
+      <button class="btn-icon mobile-only" id="btn-toggle-tree" type="button" aria-label="Open file explorer" aria-expanded="false" aria-controls="panel-tree">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M9 4v16"/>
+        </svg>
+      </button>
+
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7 8-4 4 4 4"/>
+            <path d="m17 8 4 4-4 4"/>
+            <path d="m14 4-4 16"/>
+          </svg>
+        </span>
+        <span class="brand-name" id="brand-name-label">AI IDE</span>
+      </div>
+
+      <div class="view-switch" id="view-switch" role="tablist" aria-label="Select view">
+        <button type="button" class="view-switch-btn" data-view="ide" role="tab" aria-selected="true" title="IDE Mode (Explorer, Editor, Terminal)">IDE</button>
+        <button type="button" class="view-switch-btn" data-view="chat" role="tab" aria-selected="false" title="AI Chat Mode">Chat</button>
+        <button type="button" class="view-switch-btn" data-view="mcp" role="tab" aria-selected="false" title="MCP Hub">MCP</button>
+      </div>
+
+      <button class="btn-icon chat-only-btn" id="btn-toggle-chat-history" type="button" title="Toggle Chat History" aria-label="Toggle Chat History">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M9 4v16"/>
+        </svg>
+      </button>
+
+      <button class="project-pill" id="btn-pick-folder" type="button" title="Select project folder (Ctrl+Shift+O)">
+        <svg class="project-pill-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+        </svg>
+        <span class="project-value" id="project-path">No project selected</span>
+        <svg class="project-pill-caret" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+
+      <button class="command-center-btn" id="btn-quick-open" type="button" title="Quick Open file (Ctrl+P) or Command Palette (Ctrl+Shift+P)">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.5-3.5"/>
+        </svg>
+        <span class="command-center-label" id="quick-open-label">Search files or >command...</span>
+        <kbd>Ctrl+P</kbd>
+      </button>
+    </div>
+
+    <div class="topbar-zone topbar-zone--center">
+      <div class="modes" role="tablist" id="mode-switch" aria-label="Access mode">
+        <button class="mode-btn" type="button" data-mode="plan" role="tab" aria-selected="false" title="Plan Mode (read-only)">
+          <span class="mode-dot" aria-hidden="true"></span>
+          <span class="mode-label">Plan</span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="write" role="tab" aria-selected="false" title="Write Mode (read &amp; edit files)">
+          <span class="mode-dot" aria-hidden="true"></span>
+          <span class="mode-label">Write</span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="full" role="tab" aria-selected="true" title="Full Mode (edit files &amp; shell)">
+          <span class="mode-dot" aria-hidden="true"></span>
+          <span class="mode-label">Full</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-zone topbar-zone--meta">
+      <button class="btn-icon ide-layout-btn" id="btn-toggle-sidebar" type="button" data-active="true" title="Toggle Primary Sidebar (Ctrl+B)" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M9 4v16"/>
+        </svg>
+      </button>
+
+      <button class="btn-icon ide-layout-btn" id="btn-toggle-term" type="button" data-open="false" title="Toggle Bottom Panel / Terminal (Ctrl+`)" aria-label="Toggle bottom panel" aria-expanded="false" aria-controls="terminal-drawer">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M3 15h18"/>
+        </svg>
+      </button>
+
+      <button class="btn-icon ide-layout-btn" id="btn-toggle-chat-panel" type="button" data-active="true" title="Toggle AI Assistant Panel (Ctrl+Alt+B)" aria-label="Toggle AI Assistant">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M15 4v16"/>
+        </svg>
+      </button>
+
+      <div class="settings-wrap" id="settings-wrap">
+        <button class="btn-settings" id="btn-settings" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settings-popover" title="Model &amp; execution settings">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/>
+            <path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/>
+          </svg>
+          <span class="settings-model-label" id="active-model-label">Model</span>
+          <svg class="settings-caret" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+
+        <div class="settings-popover" id="settings-popover" role="dialog" aria-label="Model and command settings" hidden>
+          <div class="popover-section">
+            <label class="popover-field" for="provider-select">
+              <span class="popover-label">Provider</span>
+              <select id="provider-select" class="popover-select" aria-label="Provider"></select>
+            </label>
+
+            <label class="popover-field" for="model-select">
+              <span class="popover-label">Model</span>
+              <select id="model-select" class="popover-select" aria-label="Model"></select>
+            </label>
+
+            <label class="popover-field" for="thinking-select">
+              <span class="popover-label">Thinking Mode</span>
+              <select id="thinking-select" class="popover-select" aria-label="Thinking Mode">
+                <option value="auto">Auto</option>
+                <option value="on">On (Deep Think)</option>
+                <option value="off">Fast (No Think)</option>
+              </select>
+            </label>
+
+            <button type="button" class="btn btn-ghost popover-action-btn" id="btn-open-model-test">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+              </svg>
+              <span>Test model availability</span>
+            </button>
+
+            <button type="button" class="btn btn-ghost popover-action-btn" id="btn-open-api-manager">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+              <span>Manage API &amp; Models</span>
+            </button>
+          </div>
+
+          <div class="popover-divider"></div>
+
+          <label class="popover-toggle" title="When off, safe commands run automatically while risky commands still require manual approval">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Confirm all commands</span>
+              <span class="popover-desc">Off: auto-accept safe, approve risky manually</span>
+            </span>
+            <input type="checkbox" id="confirm-toggle">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="popover-toggle" title="Save task progress if interrupted so it can be resumed">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Resume memory</span>
+              <span class="popover-desc">Save project progress &amp; context</span>
+            </span>
+            <input type="checkbox" id="memory-toggle" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="popover-toggle" title="Allow AI to use web_search and fetch_url to look up documentation or current info online">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Web Search</span>
+              <span class="popover-desc">Search web &amp; fetch URL pages</span>
+            </span>
+            <input type="checkbox" id="web-search-toggle" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="popover-toggle" title="Automatically continue until the entire task is complete">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Loop until done</span>
+              <span class="popover-desc">Run automatically until task is complete</span>
+            </span>
+            <input type="checkbox" id="auto-continue-toggle" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <button type="button" class="btn btn-ghost popover-action-btn" id="btn-open-agent-settings">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>All settings...</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost popover-action-btn" id="btn-open-memory">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span>Manage memory</span>
+            <span class="memory-badge" id="memory-count-badge" hidden>0</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost popover-action-btn" id="btn-open-skills">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            <span>Manage skills</span>
+            <span class="memory-badge" id="skills-count-badge" hidden>0</span>
+          </button>
+        </div>
+      </div>
+
+      <label class="theme-picker-wrap">
+        <span class="sr-only">Editor theme</span>
+        <select class="theme-select" id="theme-select" aria-label="Select editor theme">
+          <option value="dark">Dark Modern</option>
+          <option value="light">Light Modern</option>
+          <option value="graphite">Graphite</option>
+          <option value="ocean">Ocean</option>
+        </select>
+      </label>
+
+      <span class="conn-status" id="conn-status" data-state="closed" title="Disconnected" role="status" aria-live="polite" aria-label="Connection status">
+        <span class="conn-dot" aria-hidden="true"></span>
+      </span>
+    </div>
+  </header>
+
+  <main class="workspace ide-workbench" id="workspace" data-tree-open="false">
+
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+    <nav class="activity-bar" aria-label="Activity Bar">
+      <div class="activity-group">
+        <button class="activity-btn" id="activity-explorer" type="button" data-active="true" title="Explorer (Ctrl+Shift+E)" aria-label="Explorer">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+          </svg>
+        </button>
+
+        <button class="activity-btn" id="activity-search" type="button" data-active="false" title="Search in Project (Ctrl+Shift+F)" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+        </button>
+
+        <button class="activity-btn" id="activity-skills" type="button" data-active="false" title="Agent Skills (Ctrl+Shift+X)" aria-label="Agent Skills">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="10" height="10" rx="1"/>
+            <rect x="13" y="3" width="8" height="8" rx="1"/>
+            <path d="M7 11V7a2 2 0 0 1 2-2h4"/>
+            <path d="M13 17h4a2 2 0 0 0 2-2v-4"/>
+          </svg>
+          <span class="activity-badge" id="activity-skills-badge" hidden>0</span>
+        </button>
+
+        <button class="activity-btn" id="activity-memory" type="button" data-active="false" title="Project Memory &amp; Notes" aria-label="Project Memory">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span class="activity-badge" id="activity-memory-badge" hidden>0</span>
+        </button>
+      </div>
+
+      <div class="activity-group">
+        <button class="activity-btn" id="activity-mcp" type="button" data-active="false" title="MCP Servers (Claude, Gemini, Bridge /mcp)" aria-label="MCP Servers">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v6"/>
+            <path d="M8 8h8l1 5a5 5 0 0 1-10 0l1-5Z"/>
+            <path d="M9 2v3"/>
+            <path d="M15 2v3"/>
+            <path d="M12 18v4"/>
+          </svg>
+          <span class="activity-badge" id="activity-mcp-badge" hidden>0</span>
+        </button>
+
+        <button class="activity-btn" id="activity-model-test" type="button" data-active="false" title="Test Model Availability" aria-label="Test Models">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </button>
+
+        <button class="activity-btn" id="activity-settings" type="button" data-active="false" title="Agent &amp; Loop Settings" aria-label="Agent Settings">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <aside class="panel panel-tree" id="panel-tree" aria-label="Primary Sidebar">
+      <div class="panel-header">
+        <span class="panel-title" id="sidebar-title">Explorer</span>
+        <div class="panel-actions">
+          <button class="btn-icon" id="btn-new-file" type="button" title="New file..." aria-label="New file">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/>
+            </svg>
+          </button>
+          <button class="btn-icon" id="btn-new-folder" type="button" title="New folder..." aria-label="New folder">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              <path d="M12 11v6"/><path d="M9 14h6"/>
+            </svg>
+          </button>
+          <button class="btn-icon" id="btn-collapse-tree" type="button" title="Collapse all folders" aria-label="Collapse all folders">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 15 5-5 5 5"/><path d="m7 9 5-5 5 5"/>
+            </svg>
+          </button>
+          <button class="btn-icon" id="btn-refresh-tree" type="button" title="Refresh files" aria-label="Refresh files">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+          </button>
+          <button class="btn-icon mobile-only" id="btn-close-tree" type="button" title="Close explorer" aria-label="Close explorer">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-view" id="sidebar-explorer-view">
+        <div class="explorer-section" id="open-editors-section" hidden>
+          <div class="explorer-section-head">Open Editors</div>
+          <div class="open-editors-list" id="open-editors-list"></div>
+        </div>
+
+        <div class="tree-search">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input type="text" id="tree-search" placeholder="Filter files..." autocomplete="off" spellcheck="false" aria-label="Filter files">
+        </div>
+
+        <div class="tree" id="file-tree" role="tree" aria-label="File tree"></div>
+      </div>
+
+      <div class="sidebar-view" id="sidebar-search-view" hidden>
+        <form class="global-search-form" id="global-search-form">
+          <div class="search-input-row">
+            <input type="text" id="global-search-input" placeholder="Search text or code..." autocomplete="off" spellcheck="false" aria-label="Search in project">
+            <button type="button" class="search-flag-btn" id="btn-search-case" aria-pressed="false" title="Match case">Aa</button>
+            <button type="button" class="search-flag-btn" id="btn-search-regex" aria-pressed="false" title="Use Regular Expression">.*</button>
+          </div>
+          <input type="text" class="search-glob-input" id="global-search-glob" placeholder="Files to include (e.g. *.js, src/**)" autocomplete="off" spellcheck="false" aria-label="Glob filter">
+        </form>
+        <div class="global-search-summary" id="global-search-summary">Type a query and press Enter.</div>
+        <div class="global-search-results" id="global-search-results"></div>
+      </div>
+    </aside>
+
+    <div class="resizer" id="resizer-tree" role="separator" aria-orientation="vertical" aria-label="Resize explorer panel"></div>
+
+    <section class="workbench-center" id="workbench-center" aria-label="Editor and Terminal">
+      <div class="editor-area" id="editor-area">
+        <div class="editor-tabs-bar">
+          <div class="editor-tabs" id="editor-tabs" role="tablist" aria-label="Editor tabs"></div>
+          <div class="editor-actions">
+            <button type="button" class="btn btn-ghost editor-action-pill" id="btn-editor-ask-ai" title="Send active file/selection to AI Assistant" disabled>Ask AI</button>
+            <button type="button" class="btn-icon editor-action-pill" id="btn-editor-wrap" data-active="false" title="Word Wrap (Alt+Z)" aria-label="Word wrap">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/>
+              </svg>
+            </button>
+            <button type="button" class="btn-icon editor-action-pill" id="btn-editor-reload" title="Reload file from disk" aria-label="Reload file" disabled>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+              </svg>
+            </button>
+            <button type="button" class="btn btn-primary editor-action-pill" id="btn-editor-save" title="Save file (Ctrl+S)" disabled>Save</button>
+          </div>
+        </div>
+
+        <div class="editor-breadcrumbs" id="editor-breadcrumbs" hidden></div>
+        <div class="editor-banner" id="editor-banner" hidden></div>
+
+        <div class="editor-welcome" id="editor-welcome">
+          <div class="welcome-card">
+            <div class="welcome-head">
+              <div class="welcome-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/><path d="m14 4-4 16"/>
+                </svg>
+              </div>
+              <div>
+                <h1>Agent Desk IDE</h1>
+                <p>Click a file in Explorer, search code with Ctrl+P, or let the AI Agent build your project.</p>
+              </div>
+            </div>
+
+            <div class="welcome-grid">
+              <button type="button" class="welcome-action-btn" id="welcome-pick-folder">
+                <span>Open Project Folder...</span>
+                <kbd>Ctrl+Shift+O</kbd>
+              </button>
+              <button type="button" class="welcome-action-btn" id="welcome-quick-open">
+                <span>Quick Open File...</span>
+                <kbd>Ctrl+P</kbd>
+              </button>
+              <button type="button" class="welcome-action-btn" id="welcome-global-search">
+                <span>Search Across Files</span>
+                <kbd>Ctrl+Shift+F</kbd>
+              </button>
+              <button type="button" class="welcome-action-btn" id="welcome-shortcuts-btn">
+                <span>Command Palette</span>
+                <kbd>Ctrl+Shift+P</kbd>
+              </button>
+            </div>
+
+            <div id="welcome-recent-wrap" hidden>
+              <div class="welcome-recent-title">Recently Modified by AI</div>
+              <div class="welcome-recent-list" id="welcome-recent-files"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-surface" id="editor-surface" data-wrap="false" hidden>
+          <div class="editor-gutter" id="editor-gutter" aria-hidden="true"></div>
+          <div class="editor-code-stack">
+            <pre class="editor-highlight" id="editor-highlight-pre" aria-hidden="true"><code id="editor-highlight-code"></code></pre>
+            <textarea class="editor-textarea" id="editor-textarea" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="resizer-row" id="resizer-bottom" role="separator" aria-orientation="horizontal" aria-label="Resize bottom panel"></div>
+
+      <section class="terminal-drawer bottom-panel" id="terminal-drawer" data-open="false" aria-label="Bottom Panel">
+        <div class="panel-header terminal-header">
+          <div class="terminal-tabs" role="tablist">
+            <button type="button" class="bottom-tab-btn" id="tab-btn-terminal" data-bottom-tab="terminal" role="tab" aria-selected="true">Terminal</button>
+            <button type="button" class="bottom-tab-btn" id="tab-btn-output" data-bottom-tab="output" role="tab" aria-selected="false">AI Output</button>
+            <button type="button" class="bottom-tab-btn" id="tab-btn-changes" data-bottom-tab="changes" role="tab" aria-selected="false">Changes <span class="memory-badge" id="changes-count-badge" hidden>0</span></button>
+          </div>
+          <div class="panel-actions">
+            <select id="terminal-shell-select" class="terminal-shell-select" aria-label="Select shell">
+              <option value="powershell">PowerShell</option>
+              <option value="cmd">CMD</option>
+            </select>
+            <button class="btn-icon" id="btn-clear-term" type="button" title="Clear terminal" aria-label="Clear terminal">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"/>
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+              </svg>
+            </button>
+            <button class="btn-icon" id="btn-max-term" type="button" title="Maximize bottom panel" aria-label="Maximize bottom panel">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m18 15-6-6-6 6"/>
+              </svg>
+            </button>
+            <button class="btn-icon" id="btn-close-term" type="button" title="Close bottom panel" aria-label="Close bottom panel">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="bottom-tab-pane" id="bottom-tab-terminal">
+          <div class="terminal" id="terminal" aria-live="polite"></div>
+          <form class="terminal-form" id="terminal-form">
+            <span class="terminal-prompt-mark">$</span>
+            <input type="text" class="terminal-cmd-input" id="terminal-cmd-input" placeholder="Type a PowerShell/CMD command and press Enter..." autocomplete="off" spellcheck="false" aria-label="Terminal command">
+            <button type="submit" class="btn btn-primary" id="btn-term-run">Run</button>
+            <button type="button" class="btn btn-danger-ghost" id="btn-term-kill" hidden>Stop</button>
+          </form>
+        </div>
+
+        <div class="bottom-tab-pane" id="bottom-tab-output" hidden>
+          <div class="ide-output-log" id="ide-output-log"></div>
+        </div>
+
+        <div class="bottom-tab-pane" id="bottom-tab-changes" hidden>
+          <div class="ide-changed-files" id="ide-changed-files"></div>
+        </div>
+      </section>
+    </section>
+
+    <div class="resizer" id="resizer-chat" role="separator" aria-orientation="vertical" aria-label="Resize AI Assistant panel"></div>
+
+    <aside class="chat-history-sidebar" id="chat-history-sidebar" aria-label="Conversation History">
+      <div class="chat-history-top">
+        <button type="button" class="btn btn-primary chat-new-btn" id="btn-chat-sidebar-new">
+          <span>+ New Chat</span>
+        </button>
+        <input type="text" id="chat-sidebar-search" class="chat-sidebar-search" placeholder="Search chat history..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="chat-history-list" id="chat-sidebar-list" role="list"></div>
+      <div class="chat-history-foot">
+        <button type="button" class="btn btn-ghost chat-foot-btn" id="btn-chat-open-mcp">MCP</button>
+        <button type="button" class="btn btn-ghost chat-foot-btn" id="btn-chat-switch-ide">IDE</button>
+      </div>
+    </aside>
+
+    <section class="panel panel-chat" id="panel-chat" aria-label="AI Assistant">
+      <div class="panel-header">
+        <span class="panel-title">AI Assistant</span>
+        <div class="panel-actions">
+          <button class="btn btn-ghost context-pill-btn" id="btn-compact-context" type="button" title="Conversation context (click to compact older context)" hidden>
+            <span id="context-pill-label">0k ctx</span>
+          </button>
+          <button class="btn-icon" id="btn-attach-active-file" type="button" title="Attach active file to AI prompt" aria-label="Attach active file">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+            </svg>
+          </button>
+          <div class="export-wrap" id="export-wrap">
+            <button class="btn-icon" id="btn-export-chat" type="button" title="Export chat" aria-label="Export chat" aria-haspopup="true" aria-expanded="false" aria-controls="export-menu">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </button>
+            <div class="export-menu" id="export-menu" role="menu" aria-label="Chat export options" hidden>
+              <button type="button" class="export-item" role="menuitem" data-export="md">
+                <span>Download Markdown</span>
+                <span class="export-ext">.md</span>
+              </button>
+              <button type="button" class="export-item" role="menuitem" data-export="json">
+                <span>Download JSON</span>
+                <span class="export-ext">.json</span>
+              </button>
+              <button type="button" class="export-item" role="menuitem" data-export="copy">
+                <span id="export-copy-label">Copy Markdown</span>
+                <span class="export-ext">clip</span>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn-icon" id="btn-maximize-chat" type="button" title="Maximize/Restore AI Assistant panel" aria-label="Maximize AI Assistant">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/>
+            </svg>
+          </button>
+
+          <button class="btn-icon" id="btn-clear-chat" type="button" title="Clear chat (Ctrl+L)" aria-label="Clear chat">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18"/>
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="thread-bar" id="thread-bar" aria-label="Chat Thread History">
+        <select id="thread-select" class="thread-select" aria-label="Select chat thread"></select>
+        <button type="button" class="btn-icon thread-btn" id="btn-thread-new" title="Create new chat thread" aria-label="New thread">+</button>
+        <button type="button" class="btn-icon thread-btn" id="btn-thread-rename" title="Rename thread" aria-label="Rename thread">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+        </button>
+        <button type="button" class="btn-icon thread-btn" id="btn-thread-delete" title="Delete active thread" aria-label="Delete thread">&times;</button>
+      </div>
+
+      <div class="chat" id="chat" aria-live="polite"></div>
+
+      <div class="resume-banner" id="resume-banner" role="region" aria-label="Resume interrupted task" hidden>
+        <div class="resume-banner-inner">
+          <div class="resume-info">
+            <span class="resume-dot" aria-hidden="true"></span>
+            <div class="resume-text">
+              <div class="resume-title" id="resume-title">Task interrupted</div>
+              <div class="resume-goal" id="resume-goal"></div>
+            </div>
+          </div>
+          <div class="resume-actions">
+            <button type="button" class="btn btn-ghost" id="btn-dismiss-resume">Dismiss</button>
+            <button type="button" class="btn btn-primary" id="btn-resume">Resume</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="composer" id="composer">
+        <div class="composer-box">
+          <div class="slash-suggest" id="slash-suggest" role="listbox" aria-label="Skill slash commands" hidden></div>
+          <div class="slash-suggest" id="mention-suggest" role="listbox" aria-label="File and context @mention suggestions" hidden></div>
+          <div class="composer-attachments" id="composer-attachments" hidden></div>
+          <textarea
+            id="composer-input"
+            placeholder="Ask about code, request file edits, or cmd=... (Enter to send)"
+            rows="2"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Message"></textarea>
+          <div class="composer-bar">
+            <div class="composer-meta-left">
+              <button type="button" class="thinking-pill attach-pill" id="btn-attach-files" title="Select one or more project files to send directly to AI">+ File</button>
+              <button type="button" class="thinking-pill" id="btn-loop-pill" title="Click to toggle Loop Until Done" data-on="true">Loop: ON</button>
+              <button type="button" class="thinking-pill" id="btn-thinking-pill" title="Switch Thinking Mode (Auto / On / Fast)" data-mode="auto">Think: Auto</button>
+              <button type="button" class="thinking-pill" id="btn-web-pill" title="Click to toggle Web Search" data-on="true">Web: ON</button>
+              <span class="composer-hint" id="composer-hint">Enter to send</span>
+            </div>
+            <div class="composer-buttons">
+              <button type="button" class="btn btn-danger-ghost" id="btn-cancel" hidden>Cancel</button>
+              <button type="submit" class="btn btn-primary" id="btn-send">
+                <span>Send</span>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"/>
+                  <path d="m13 5 7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="statusbar" id="statusbar">
+    <div class="statusbar-left">
+      <button type="button" class="status-item status-remote" id="status-conn" data-state="closed" title="WebSocket Server Status">
+        <span id="status-conn-label">Offline</span>
+      </button>
+      <button type="button" class="status-item" id="status-project" title="Change project folder">
+        <span id="status-project-label">No Folder</span>
+      </button>
+      <button type="button" class="status-item" id="status-mode" title="Active execution mode">Mode: Full</button>
+      <button type="button" class="status-item" id="status-loop" title="Click to toggle Loop Until Done">Loop: ON</button>
+      <button type="button" class="status-item" id="status-agent" title="AI Agent Status">Ready</button>
+    </div>
+    <div class="statusbar-right">
+      <button type="button" class="status-item" id="status-cursor" title="Editor cursor position">Ln 1, Col 1</button>
+      <span class="status-item" id="status-encoding">UTF-8</span>
+      <button type="button" class="status-item" id="status-lang" title="Active file language">Plain Text</button>
+      <button type="button" class="status-item" id="status-model" title="Click to switch model or settings">Model</button>
+    </div>
+  </footer>
+
+  <!-- Folder Modal -->
+  <div class="modal" id="modal-folder" hidden>
+    <div class="modal-backdrop" data-action="cancel"></div>
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="folder-title">
+      <div class="modal-head">
+        <h2 id="folder-title">Select project folder</h2>
+        <button class="btn-icon" type="button" data-action="cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <p class="modal-hint">Enter the absolute path of a project folder on this machine to start reading and editing code.</p>
+      <input type="text" id="folder-input" placeholder="D:\Projects\my-app" autocomplete="off" spellcheck="false" aria-label="Folder path">
+      <p class="modal-error" id="folder-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-action="cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" data-action="confirm">Select folder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Prompt Modal (New File / New Folder / Rename) -->
+  <div class="modal" id="modal-inline-prompt" hidden>
+    <div class="modal-backdrop" data-action="close-inline-prompt"></div>
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="inline-prompt-title">
+      <div class="modal-head">
+        <h2 id="inline-prompt-title">Create New Item</h2>
+        <button class="btn-icon" type="button" data-action="close-inline-prompt" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <p class="modal-hint" id="inline-prompt-hint"></p>
+      <input type="text" id="inline-prompt-input" autocomplete="off" spellcheck="false" aria-label="Path name">
+      <p class="modal-error" id="inline-prompt-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-action="close-inline-prompt">Cancel</button>
+        <button type="button" class="btn btn-primary" id="inline-prompt-confirm">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Open / Command Palette Modal -->
+  <div class="modal modal-quick-open" id="modal-quick-open" hidden>
+    <div class="modal-backdrop" data-action="close-quick-open"></div>
+    <div class="modal-content quick-open-box" role="dialog" aria-modal="true" aria-label="Quick Open and Command Palette">
+      <input type="text" id="quick-open-input" placeholder="Type a file name or prefix with '>' for Command Palette..." autocomplete="off" spellcheck="false" aria-label="Quick Open input">
+      <div class="quick-open-list" id="quick-open-list" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- Model Test Modal -->
+  <div class="modal" id="modal-model-test" hidden>
+    <div class="modal-backdrop" data-action="close-test"></div>
+    <div class="modal-content modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="model-test-title">
+      <div class="modal-head">
+        <div class="model-test-head-left">
+          <h2 id="model-test-title">Test Model Availability</h2>
+          <span class="model-test-provider" id="model-test-provider"></span>
+        </div>
+        <button class="btn-icon" type="button" data-action="close-test" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="model-test-bar">
+        <span class="model-test-summary" id="model-test-summary">Click Test All to check all models.</span>
+        <div class="model-test-bar-actions">
+          <button type="button" class="btn btn-danger-ghost" id="btn-stop-model-test" hidden>Stop</button>
+          <button type="button" class="btn btn-primary" id="btn-run-model-test">Test All</button>
+        </div>
+      </div>
+
+      <div class="model-test-list" id="model-test-list" role="list"></div>
+    </div>
+  </div>
+
+  <!-- Memory Modal -->
+  <div class="modal" id="modal-memory" hidden>
+    <div class="modal-backdrop" data-action="close-memory"></div>
+    <div class="modal-content modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="memory-modal-title">
+      <div class="modal-head">
+        <div class="model-test-head-left">
+          <h2 id="memory-modal-title">Project Memory</h2>
+          <span class="model-test-provider" id="memory-status-pill">Active</span>
+        </div>
+        <button class="btn-icon" type="button" data-action="close-memory" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="memory-body">
+        <section class="memory-section">
+          <div class="memory-section-head">
+            <span class="memory-section-title">Long-Term Notes</span>
+            <button type="button" class="btn btn-danger-ghost memory-clear-btn" id="btn-clear-memory-notes" hidden>Clear All</button>
+          </div>
+          <p class="modal-hint">Facts, code style rules, or custom instructions automatically remembered by the AI across conversations in this project.</p>
+
+          <form class="memory-form" id="memory-note-form">
+            <input type="text" id="memory-note-input" placeholder="Example: Use ESM imports, run npm test after editing..." maxlength="500" autocomplete="off" aria-label="Add memory note">
+            <button type="submit" class="btn btn-primary" id="btn-add-memory-note">Add</button>
+          </form>
+
+          <div class="memory-notes-list" id="memory-notes-list" role="list"></div>
+        </section>
+
+        <section class="memory-section">
+          <div class="memory-section-head">
+            <span class="memory-section-title">Interrupted Task Memory</span>
+          </div>
+          <div class="memory-task-box" id="memory-task-box"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills Modal -->
+  <div class="modal" id="modal-skills" hidden>
+    <div class="modal-backdrop" data-action="close-skills"></div>
+    <div class="modal-content modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="skills-modal-title">
+      <div class="modal-head">
+        <div class="model-test-head-left">
+          <h2 id="skills-modal-title">Agent Skills</h2>
+          <span class="model-test-provider" id="skills-active-pill">0 active</span>
+        </div>
+        <button class="btn-icon" type="button" data-action="close-skills" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="memory-body">
+        <section class="memory-section">
+          <div class="memory-section-head">
+            <span class="memory-section-title">Install from GitHub / URL</span>
+          </div>
+          <p class="modal-hint">Enter a GitHub repo link containing an Agent Skill (<code>SKILL.md</code>) or Tool-Kit (<code>AGENT_SETUP.md</code>), e.g. <code>https://github.com/artosku/video-3d-kit</code> or <code>https://github.com/morluto/rea</code>.</p>
+
+          <form class="memory-form" id="skill-install-form">
+            <input type="text" id="skill-install-input" placeholder="https://github.com/artosku/video-3d-kit" autocomplete="off" spellcheck="false" aria-label="Skill GitHub repo URL">
+            <button type="submit" class="btn btn-primary" id="btn-install-skill">Install</button>
+          </form>
+          <div class="skill-status-msg" id="skill-install-status" hidden></div>
+        </section>
+
+        <section class="memory-section">
+          <div class="memory-section-head">
+            <span class="memory-section-title">Skills List</span>
+            <div class="skills-head-actions">
+              <button type="button" class="btn btn-ghost" id="btn-toggle-create-skill">+ Create Skill</button>
+              <button type="button" class="btn btn-ghost" id="btn-refresh-skills">Refresh</button>
+            </div>
+          </div>
+
+          <form class="skill-create-form" id="skill-create-form" hidden>
+            <input type="text" id="skill-create-name" placeholder="Skill name (e.g. code-reviewer)" maxlength="80" autocomplete="off">
+            <input type="text" id="skill-create-desc" placeholder="Short description of when the AI should use this skill" maxlength="400" autocomplete="off">
+            <textarea id="skill-create-body" rows="5" placeholder="Markdown instructions (SKILL.md content)..."></textarea>
+            <div class="skill-create-actions">
+              <button type="button" class="btn btn-ghost" id="btn-cancel-create-skill">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="btn-save-create-skill">Save Skill</button>
+            </div>
+          </form>
+
+          <div class="skills-list" id="skills-list" role="list"></div>
+
+          <div class="skill-preview-box" id="skill-preview-box" hidden>
+            <div class="skill-preview-head">
+              <span class="skill-preview-title" id="skill-preview-title">SKILL.md</span>
+              <button type="button" class="btn btn-ghost" id="btn-close-skill-preview">Close</button>
+            </div>
+            <pre class="skill-preview-pre" id="skill-preview-pre"></pre>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent Settings Modal -->
+  <div class="modal" id="modal-agent-settings" hidden>
+    <div class="modal-backdrop" data-action="close-agent-settings"></div>
+    <div class="modal-content modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="agent-settings-title">
+      <div class="modal-head">
+        <div class="model-test-head-left">
+          <h2 id="agent-settings-title">Agent &amp; Loop Settings</h2>
+        </div>
+        <button class="btn-icon" type="button" data-action="close-agent-settings" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="memory-body">
+        <section class="memory-section">
+          <div class="memory-section-head">
+            <span class="memory-section-title">Autonomy &amp; Loop</span>
+          </div>
+
+          <label class="popover-toggle">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Loop until done</span>
+              <span class="popover-desc">AI automatically checks the goal &amp; keeps working until &lt;task_complete/&gt;</span>
+            </span>
+            <input type="checkbox" id="set-auto-continue" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="popover-toggle">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Auto-stitch truncated responses</span>
+              <span class="popover-desc">Automatically continue if the stream/token cuts off mid-sentence</span>
+            </span>
+            <input type="checkbox" id="set-auto-stitch" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <div class="settings-grid-row">
+            <label class="popover-field" for="set-max-iterations">
+              <span class="popover-label">Max iterations per step (1-200)</span>
+              <input type="number" id="set-max-iterations" class="popover-select" min="1" max="200" value="40">
+            </label>
+            <label class="popover-field" for="set-max-loop-rounds">
+              <span class="popover-label">Max auto-loop rounds (1-50)</span>
+              <input type="number" id="set-max-loop-rounds" class="popover-select" min="1" max="50" value="25">
+            </label>
+          </div>
+        </section>
+
+        <section class="memory-section">
+          <div class="memory-section-head">
+            <span class="memory-section-title">Model, Thinking &amp; Language</span>
+          </div>
+
+          <div class="settings-grid-row">
+            <label class="popover-field" for="set-thinking-mode">
+              <span class="popover-label">Thinking Mode</span>
+              <select id="set-thinking-mode" class="popover-select">
+                <option value="auto">Auto</option>
+                <option value="on">On (Deep Think)</option>
+                <option value="off">Fast (No Think)</option>
+              </select>
+            </label>
+            <label class="popover-field" for="set-reply-language">
+              <span class="popover-label">Reply Language</span>
+              <select id="set-reply-language" class="popover-select">
+                <option value="auto">Auto (Follow User)</option>
+                <option value="id">Indonesian</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="popover-field" for="set-max-context">
+            <span class="popover-label">Context Limit</span>
+            <select id="set-max-context" class="popover-select">
+              <option value="0">Adaptive Auto (56k Tunnel / 96k Standard)</option>
+              <option value="40000">40k chars (Lean &amp; Fast)</option>
+              <option value="64000">64k chars (Balanced)</option>
+              <option value="96000">96k chars (Standard)</option>
+              <option value="150000">150k chars (Large)</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="memory-section">
+          <div class="memory-section-head">
+            <span class="memory-section-title">File, Command &amp; Output Limits</span>
+          </div>
+
+          <div class="settings-grid-row">
+            <label class="popover-field" for="set-max-read-kb">
+              <span class="popover-label">Max file read size (KB, 32-51200)</span>
+              <input type="number" id="set-max-read-kb" class="popover-select" min="32" max="51200" step="64" value="3072">
+            </label>
+            <label class="popover-field" for="set-max-cmd-len">
+              <span class="popover-label">Max command length (chars, 256-65536)</span>
+              <input type="number" id="set-max-cmd-len" class="popover-select" min="256" max="65536" step="256" value="8192">
+            </label>
+          </div>
+
+          <div class="settings-grid-row">
+            <label class="popover-field" for="set-shell-timeout">
+              <span class="popover-label">Command timeout (seconds, 5-3600)</span>
+              <input type="number" id="set-shell-timeout" class="popover-select" min="5" max="3600" step="5" value="180">
+            </label>
+            <label class="popover-field" for="set-max-tool-output">
+              <span class="popover-label">Max tool/terminal output (chars, 2000-200000)</span>
+              <input type="number" id="set-max-tool-output" class="popover-select" min="2000" max="200000" step="1000" value="24000">
+            </label>
+          </div>
+        </section>
+
+        <section class="memory-section">
+          <div class="memory-section-head">
+            <span class="memory-section-title">Tools, Security &amp; Explorer</span>
+          </div>
+
+          <label class="popover-toggle">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Confirm all commands</span>
+              <span class="popover-desc">Off: auto-accept safe commands, risky commands still require manual approval</span>
+            </span>
+            <input type="checkbox" id="set-confirm-commands">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="popover-toggle">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Web Search &amp; Fetch URL</span>
+              <span class="popover-desc">Allow AI to search the web and read public URLs</span>
+            </span>
+            <input type="checkbox" id="set-web-search" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="popover-toggle">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Enable Agent Skills</span>
+              <span class="popover-desc">Include available skills (such as reverse-engineer-anything) for AI</span>
+            </span>
+            <input type="checkbox" id="set-skills-enabled" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="popover-toggle">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Project Memory &amp; Resume</span>
+              <span class="popover-desc">Save long-term notes &amp; interrupted progress</span>
+            </span>
+            <input type="checkbox" id="set-memory-enabled" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="popover-toggle">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Auto-refresh File Explorer</span>
+              <span class="popover-desc">Watch project folder changes automatically in real time</span>
+            </span>
+            <input type="checkbox" id="set-auto-watch" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- API & Model Manager Modal -->
+  <div class="modal" id="modal-api-manager" hidden>
+    <div class="modal-backdrop" data-action="close-api-manager"></div>
+    <div class="modal-content modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="api-manager-title">
+      <div class="modal-head">
+        <div class="model-test-head-left">
+          <h2 id="api-manager-title">Manage API &amp; Models</h2>
+          <span class="model-test-provider" id="api-manager-count">0 API</span>
+        </div>
+        <div class="api-head-actions">
+          <button type="button" class="btn btn-primary" id="btn-new-provider">+ Add API</button>
+          <button class="btn-icon" type="button" data-action="close-api-manager" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <p class="modal-error" id="api-manager-error" role="alert" hidden></p>
+
+      <div class="memory-body">
+        <form class="api-form" id="api-provider-form" hidden>
+          <div class="api-form-head">
+            <span class="memory-section-title" id="api-form-title">Add API Provider</span>
+          </div>
+
+          <div class="settings-grid-row">
+            <label class="popover-field" for="api-form-id">
+              <span class="popover-label">Provider ID</span>
+              <input type="text" id="api-form-id" placeholder="e.g. openrouter" maxlength="64" autocomplete="off" required>
+            </label>
+            <label class="popover-field" for="api-form-name">
+              <span class="popover-label">Display Name</span>
+              <input type="text" id="api-form-name" placeholder="e.g. OpenRouter" maxlength="128" autocomplete="off" required>
+            </label>
+          </div>
+
+          <div class="settings-grid-row">
+            <label class="popover-field" for="api-form-type">
+              <span class="popover-label">Endpoint Type</span>
+              <select id="api-form-type" class="popover-select">
+                <option value="openai-compatible">openai-compatible</option>
+                <option value="anthropic">anthropic</option>
+                <option value="axai">axai</option>
+              </select>
+            </label>
+            <label class="popover-field" for="api-form-baseurl">
+              <span class="popover-label">Base URL</span>
+              <input type="text" id="api-form-baseurl" placeholder="https://api.openai.com/v1" maxlength="1024" autocomplete="off" required>
+            </label>
+          </div>
+
+          <div class="popover-field">
+            <span class="popover-label">API Key</span>
+            <input type="text" id="api-form-apikey" placeholder="sk-..." maxlength="512" autocomplete="off">
+            <label class="api-clear-key-wrap" id="api-clear-key-wrap" hidden>
+              <input type="checkbox" id="api-form-clear-key">
+              <span>Clear API Key (disable provider)</span>
+            </label>
+          </div>
+
+          <label class="popover-field" for="api-form-models">
+            <span class="popover-label">Model List (comma or newline separated)</span>
+            <textarea id="api-form-models" rows="3" placeholder="gpt-4o, gpt-4o-mini" spellcheck="false"></textarea>
+          </label>
+
+          <label class="popover-toggle">
+            <span class="popover-toggle-text">
+              <span class="popover-label">Text Protocol</span>
+              <span class="popover-desc">Enable for scraper endpoints / without native tool-calling</span>
+            </span>
+            <input type="checkbox" id="api-form-text-protocol">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <div class="api-form-actions">
+            <button type="button" class="btn btn-ghost" id="btn-cancel-provider">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-provider">Save</button>
+          </div>
+        </form>
+
+        <div class="api-provider-list" id="api-provider-list" role="list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Attach / Send Files Directly to AI -->
+  <div class="modal" id="modal-attach-files" role="dialog" aria-modal="true" aria-labelledby="modal-attach-title" hidden>
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-card modal-card--wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-attach-title">Send Files Directly to AI</h2>
+          <p class="modal-sub">Select one or more project files to send their contents at once (without separate commands).</p>
+        </div>
+        <button type="button" class="btn-icon" data-close="true" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body attach-modal-body">
+        <div class="attach-toolbar">
+          <input type="text" id="attach-files-search" class="attach-search-input" placeholder="Search file name or path..." autocomplete="off" spellcheck="false">
+          <button type="button" class="btn btn-ghost" id="btn-attach-modal-active">+ Active File</button>
+          <button type="button" class="btn btn-ghost" id="btn-attach-clear-sel">Reset</button>
+        </div>
+        <div class="attach-picker-list" id="attach-files-list" role="listbox"></div>
+        <div class="attach-modal-footer">
+          <span class="attach-count-label" id="attach-count-label">0 files selected</span>
+          <div class="attach-footer-actions">
+            <button type="button" class="btn btn-ghost" id="btn-attach-apply">Attach</button>
+            <button type="button" class="btn btn-primary" id="btn-attach-send-now">Send Directly to AI</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Visual Diff Viewer -->
+  <div class="modal" id="modal-file-diff" role="dialog" aria-modal="true" aria-labelledby="modal-diff-title" hidden>
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-card modal-card--wide diff-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-diff-title">File Changes</h2>
+          <p class="modal-sub" id="modal-diff-meta">Loading diff...</p>
+        </div>
+        <button type="button" class="btn-icon" data-close="true" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body diff-modal-body">
+        <div class="diff-viewer" id="diff-viewer-content"></div>
+        <div class="attach-modal-footer">
+          <span class="attach-count-label" id="diff-stats-label"></span>
+          <div class="attach-footer-actions">
+            <button type="button" class="btn btn-ghost" id="btn-diff-open-editor">Open in Editor</button>
+            <button type="button" class="btn btn-danger-ghost" id="btn-diff-revert" hidden>Revert (Undo)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal MCP Manager & Local Bridge (/mcp) -->
+  <div class="modal" id="modal-mcp-manager" role="dialog" aria-modal="true" aria-labelledby="modal-mcp-title" hidden>
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-card modal-card--wide mcp-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-mcp-title">MCP Manager (Claude / Gemini / External &amp; Bridge)</h2>
+          <p class="modal-sub">Connect MCP servers from other AI tools to this Agent, or expose this project via /mcp.</p>
+        </div>
+        <button type="button" class="btn-icon" data-close="true" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body mcp-modal-body">
+        <div class="mcp-tabs" role="tablist">
+          <button type="button" class="mcp-tab-btn" id="mcp-tab-btn-client" data-mcp-tab="client" role="tab" aria-selected="true">External MCP (Client)</button>
+          <button type="button" class="mcp-tab-btn" id="mcp-tab-btn-bridge" data-mcp-tab="bridge" role="tab" aria-selected="false">Bridge Server (/mcp)</button>
+        </div>
+
+        <div id="mcp-notice" class="mcp-notice" hidden></div>
+
+        <div id="mcp-pane-client" class="mcp-pane">
+          <div class="attach-toolbar">
+            <button type="button" class="btn btn-primary" id="btn-mcp-discover">Auto-Import Claude / Gemini</button>
+            <button type="button" class="btn btn-ghost" id="btn-mcp-refresh">Refresh Connections</button>
+            <span class="mcp-tools-summary" id="mcp-tools-summary">0 active tools</span>
+          </div>
+
+          <div class="mcp-add-grid">
+            <input type="text" id="mcp-add-id" class="attach-search-input" placeholder="Server name / ID (e.g. gemini-docs)">
+            <input type="text" id="mcp-add-url" class="attach-search-input" placeholder="HTTP/SSE URL (e.g. http://127.0.0.1:3001/mcp)">
+            <button type="button" class="btn btn-primary" id="btn-mcp-add-url">Add URL</button>
+          </div>
+
+          <details class="mcp-json-details">
+            <summary>Or paste mcpServers JSON (Claude Desktop / Gemini CLI / Cursor / stdio)</summary>
+            <div class="mcp-json-box">
+              <textarea id="mcp-import-textarea" rows="5" spellcheck="false" placeholder='{"mcpServers": {"my-server": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]}}}'></textarea>
+              <button type="button" class="btn btn-primary" id="btn-mcp-import-json">Import &amp; Connect JSON</button>
+            </div>
+          </details>
+
+          <div class="mcp-server-list" id="mcp-server-list"></div>
+        </div>
+
+        <div id="mcp-pane-bridge" class="mcp-pane" hidden>
+          <p class="mcp-bridge-desc">
+            Stateless Streamable HTTP endpoint to connect the active project folder to <strong>Gemini Web Custom Connector</strong>, <strong>Gemini CLI</strong>, or <strong>Claude</strong> via localhost or Cloudflare Tunnel (per <code>plan.md</code>).
+          </p>
+
+          <div class="mcp-tunnel-card">
+            <div class="mcp-tunnel-head">
+              <div>
+                <strong>Public MCP Link (Cloudflare Tunnel)</strong>
+                <div class="mcp-server-meta" id="mcp-tunnel-bin-info">Checking cloudflared...</div>
+              </div>
+              <span class="mcp-badge" id="mcp-tunnel-status-badge">Offline</span>
+            </div>
+
+            <div class="mcp-tunnel-actions">
+              <button type="button" class="btn btn-primary" id="btn-mcp-tunnel-start">Create Auto Link (Quick Tunnel)</button>
+              <button type="button" class="btn btn-danger-ghost" id="btn-mcp-tunnel-stop" hidden>Stop Tunnel</button>
+              <button type="button" class="btn btn-ghost" id="btn-mcp-tunnel-install" hidden>Download cloudflared</button>
+            </div>
+
+            <div class="mcp-tunnel-result" id="mcp-tunnel-result" hidden>
+              <label class="popover-label" id="mcp-tunnel-result-label">MCP Link for Gemini Web / Claude (ready to paste)</label>
+              <div class="mcp-add-grid" id="mcp-tunnel-url-row">
+                <input type="text" id="mcp-tunnel-url-output" class="attach-search-input mcp-tunnel-url-input" readonly>
+                <button type="button" class="btn btn-primary" id="btn-mcp-tunnel-copy">Copy MCP Link</button>
+              </div>
+              <div class="mcp-tunnel-warn" id="mcp-tunnel-note" hidden>
+                <div class="mcp-tunnel-warn-text">
+                  <strong>Named Tunnel (Token) is active</strong>, but Token mode uses a domain from the Cloudflare Zero Trust dashboard (it does not auto-generate a <code>.trycloudflare.com</code> URL).
+                </div>
+                <div class="mcp-tunnel-warn-actions">
+                  <button type="button" class="btn btn-primary" id="btn-mcp-switch-quick">Use Quick Tunnel (Auto Link)</button>
+                </div>
+                <div class="mcp-add-grid">
+                  <input type="text" id="mcp-tunnel-quick-host" class="attach-search-input" placeholder="Or enter your Cloudflare domain (e.g. mcp.yourdomain.com)">
+                  <button type="button" class="btn btn-ghost" id="btn-mcp-apply-host">Show Link</button>
+                </div>
+              </div>
+            </div>
+
+            <details class="mcp-json-details">
+              <summary>Named Tunnel Mode (Permanent Domain via Cloudflare Token)</summary>
+              <div class="mcp-json-box">
+                <input type="text" id="mcp-tunnel-token" class="attach-search-input" placeholder="Cloudflare Tunnel Token (eyJh...)">
+                <input type="text" id="mcp-tunnel-hostname" class="attach-search-input" placeholder="Your domain hostname (e.g. mcp.yourdomain.com)">
+                <button type="button" class="btn btn-primary" id="btn-mcp-tunnel-start-token">Start Named Tunnel</button>
+              </div>
+            </details>
+
+            <pre class="mcp-snippet-pre mcp-tunnel-logs" id="mcp-tunnel-logs" hidden></pre>
+          </div>
+
+          <div class="mcp-bridge-toggles">
+            <label class="popover-toggle">
+              <span class="popover-toggle-text">
+                <span class="popover-label">Enable /mcp Endpoint</span>
+                <span class="popover-desc">Accept JSON-RPC 2.0 POST /mcp (list_directory, read_file, search_text, get_project_info)</span>
+              </span>
+              <input type="checkbox" id="mcp-bridge-enabled" checked>
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            </label>
+
+            <label class="popover-toggle">
+              <span class="popover-toggle-text">
+                <span class="popover-label">Allow File Writes (Allow Write)</span>
+                <span class="popover-desc">Allow Gemini/Claude to create or edit files (write_file, replace_lines)</span>
+              </span>
+              <input type="checkbox" id="mcp-bridge-allow-write">
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            </label>
+
+            <label class="popover-toggle">
+              <span class="popover-toggle-text">
+                <span class="popover-label">Allow Shell Commands (Allow Shell)</span>
+                <span class="popover-desc">Allow Gemini/Claude to run run_command and read terminal output (dangerous commands remain blocked)</span>
+              </span>
+              <input type="checkbox" id="mcp-bridge-allow-shell">
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="mcp-oauth-box">
+            <label class="popover-field" for="mcp-bridge-auth-mode">
+              <span class="popover-label">/mcp Endpoint Auth Mode</span>
+              <select id="mcp-bridge-auth-mode" class="popover-select">
+                <option value="oauth">OAuth 2.1 (Gemini Web / Claude / ChatGPT - Recommended)</option>
+                <option value="token">Static Bearer Token (Gemini CLI / Cursor / Custom)</option>
+              </select>
+            </label>
+
+            <div id="mcp-oauth-creds-wrap" class="mcp-oauth-creds">
+              <div class="mcp-server-meta">
+                Use the <strong>Client ID</strong> and <strong>Client Secret</strong> below when connecting <strong>Gemini Web Custom Connector</strong> or any AI app requiring OAuth.
+              </div>
+              <label class="popover-label" for="mcp-bridge-client-id">OAuth Client ID</label>
+              <div class="mcp-add-grid">
+                <input type="text" id="mcp-bridge-client-id" class="attach-search-input" readonly>
+                <button type="button" class="btn btn-ghost" id="btn-mcp-copy-cid">Copy ID</button>
+              </div>
+              <label class="popover-label" for="mcp-bridge-client-secret">OAuth Client Secret</label>
+              <div class="mcp-add-grid">
+                <input type="text" id="mcp-bridge-client-secret" class="attach-search-input" readonly>
+                <button type="button" class="btn btn-ghost" id="btn-mcp-copy-csec">Copy Secret</button>
+              </div>
+              <div class="mcp-tunnel-actions">
+                <button type="button" class="btn btn-ghost" id="btn-mcp-regen-oauth">Regenerate Client ID &amp; Secret</button>
+              </div>
+            </div>
+
+            <div id="mcp-bridge-token-row" class="mcp-oauth-creds" hidden>
+              <label class="popover-label" for="mcp-bridge-token">Bridge Bearer Token</label>
+              <input type="text" id="mcp-bridge-token" class="attach-search-input" placeholder="Bearer auth token...">
+            </div>
+
+            <label class="popover-field" for="mcp-bridge-rate-limit">
+              <span class="popover-label">MCP Tool Call Rate Limit per Minute (0 = Unlimited on this server)</span>
+              <input type="number" id="mcp-bridge-rate-limit" class="attach-search-input" min="0" max="10000" step="10" value="120" placeholder="120 (0 = Unlimited)">
+            </label>
+
+            <div class="mcp-tunnel-actions">
+              <button type="button" class="btn btn-primary" id="btn-mcp-bridge-save">
+                Save Bridge Settings
+              </button>
+            </div>
+          </div>
+
+          <div class="mcp-snippet-box">
+            <label class="popover-label">Local MCP Endpoint URL</label>
+            <pre id="mcp-bridge-url-preview" class="mcp-snippet-pre"></pre>
+            <label class="popover-label">Cloudflare Quick Tunnel Command</label>
+            <pre id="mcp-bridge-tunnel-cmd" class="mcp-snippet-pre"></pre>
+            <label class="popover-label">Example per-workspace MCP configuration</label>
+            <pre id="mcp-bridge-config-json" class="mcp-snippet-pre"></pre>
+          </div>
+
+
+        </div>
+      </div>
+    </div>
+  </div>
+<section id="mcp-hub" class="mcp-hub" aria-label="MCP Hub" hidden>
+  <header class="mcp-hub-head"><div><p class="mcp-eyebrow">CONTROL PLANE</p>
+    <h1>MCP Hub</h1><p class="mcp-subtitle">Manage AI clients, workspaces, permissions, and MCP servers.</p></div>
+    <div class="mcp-hub-head-actions">
+      <button class="mcp-refresh" id="mcp-open-manager" type="button">Bridge &amp; External MCP</button>
+      <button class="mcp-refresh" id="mcp-refresh" type="button">Refresh status</button>
+    </div></header>
+  <div id="mcp-hub-banner" class="mcp-hub-banner" hidden></div>
+  <section class="mcp-card mcp-quickstart" id="mcp-quickstart" aria-label="Quick Start Connect AI"></section>
+  <div class="mcp-stats" id="mcp-stats"></div>
+  <div class="mcp-grid">
+    <section class="mcp-card"><div class="mcp-card-head">
+      <div class="mcp-card-head-row">
+        <div><h2>Workspaces (Project Folders)</h2><p>Choose which folders AI clients are allowed to access.</p></div>
+        <button type="button" class="mcp-refresh" id="mcp-add-active-ws">+ Use Active Folder</button>
+      </div>
+    </div>
+    <form id="mcp-workspace-form" class="mcp-form">
+      <input name="name" placeholder="Workspace name" maxlength="80" required>
+      <input name="path" placeholder="Absolute folder path" required>
+      <button type="submit">Add folder</button>
+    </form><div id="mcp-workspaces" class="mcp-list"></div></section>
+    <section class="mcp-card"><div class="mcp-card-head"><h2>AI Clients</h2>
+    <p>Quick-add a preset AI client, or register one manually below.</p></div>
+    <div class="mcp-presets">
+      <button type="button" class="mcp-refresh" data-preset-client="gemini" data-preset-name="Gemini">+ Gemini</button>
+      <button type="button" class="mcp-refresh" data-preset-client="claude" data-preset-name="Claude">+ Claude</button>
+      <button type="button" class="mcp-refresh" data-preset-client="chatgpt" data-preset-name="ChatGPT">+ ChatGPT</button>
+    </div>
+    <form id="mcp-client-form" class="mcp-form">
+      <input name="id" placeholder="ID: claude, gemini..." pattern="[A-Za-z0-9_-]+" required>
+      <input name="name" placeholder="AI name" required><button type="submit">Add AI</button>
+    </form><div id="mcp-clients" class="mcp-list"></div></section>
+  </div>
+  <div class="mcp-grid mcp-grid-bottom">
+    <section class="mcp-card"><div class="mcp-card-head"><h2>MCP Servers</h2>
+    <p>Configured external MCP connections.</p></div><div id="mcp-servers" class="mcp-list"></div></section>
+    <section class="mcp-card"><div class="mcp-card-head"><h2>Activity &amp; Payload Inspector</h2>
+    <p>Live AI tool call logs. Click a row to inspect arguments &amp; response.</p></div><div id="mcp-events" class="mcp-events"></div></section>
+  </div>
+  <section class="mcp-card mcp-termux-card" id="mcp-termux-card" aria-label="Termux Quick Actions"></section>
+  <p class="mcp-note">Each AI client requires its own token. Use the /mcp/workspace-id URL
+  or MCP-Workspace header. Access levels (read, read_write, full) and per-AI tool permissions are enforced by the server
+  on every tool call.</p>
+</section>
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="mobile-nav-btn" data-mobile-nav="ide" aria-current="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/><path d="m14 4-4 16"/></svg>
+      <span>IDE</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mobile-nav="chat">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Chat</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mobile-nav="mcp">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v6"/><path d="M8 8h8l1 5a5 5 0 0 1-10 0l1-5Z"/><path d="M12 18v4"/></svg>
+      <span>MCP</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mobile-nav="terminal">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>
+      <span>Term</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mobile-nav="settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Set</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" id="btn-install-pwa" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>App</span>
+    </button>
+  </nav>
+  <script type="module" src="/js/theme.js"></script>
+  <script type="module" src="/js/mcp-hub.js?v=3"></script>
+  <script type="module" src="/js/app.js?v=3"></script>
+
+
+</body>
+</html>
