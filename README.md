@@ -14,7 +14,7 @@
 
 **CodeNest** brings a browser-based code editor, an autonomous AI coding agent, and a Model Context Protocol (MCP) control plane into one lightweight Node.js server. It runs on Windows, Linux, macOS, and **Android (Termux)**, with an installable mobile **PWA** interface.
 
-Connect your own API keys (Anthropic, OpenAI-compatible endpoints, Groq, local models, or AxAI), or bridge external AI clients (Claude, ChatGPT, Gemini, Cursor, CLI tools) to your local folders over HTTP or Cloudflare Tunnel with per-AI access control.
+Connect your own API keys (Anthropic, OpenAI-compatible endpoints, Groq, local models), or bridge external AI clients (Claude, ChatGPT, Gemini, Cursor, CLI tools) to your local folders over HTTP or Cloudflare Tunnel with per-AI access control.
 
 ---
 
@@ -52,7 +52,7 @@ Connect your own API keys (Anthropic, OpenAI-compatible endpoints, Groq, local m
 flowchart LR
     User["User (Desktop / Mobile PWA)"] <-->|"HTTP + WebSocket"| Server["Node.js Server (Express)"]
     Server --> Agent["Agent Runtime & Skills"]
-    Agent --> LLM["Provider Adapters (Anthropic / OpenAI-compat / AxAI)"]
+    Agent --> LLM["Provider Adapters (Anthropic / OpenAI-compat)"]
     Agent --> Tools["File, Shell, Web & Media Tools"]
     Server --> Hub["MCP Hub Control Plane"]
     Hub --> Store["Workspaces & Clients Store"]
